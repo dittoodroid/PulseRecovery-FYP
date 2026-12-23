@@ -299,25 +299,41 @@
     const weekly = computeWeeklySummary(data.logs, data.weeklyGoalMin);
     const sleepPct = Math.min(100, Math.max(0, Math.round(((Number(data.sleep) || 0) / (Number(data.sleepTarget) || 8)) * 100)));
     const readyColor = p.status === 'rest' ? 'var(--rest)' : p.status === 'moderate' ? 'var(--warn)' : 'var(--ok)';
+    const readyEnd = p.status === 'rest' ? '#ff6482' : p.status === 'moderate' ? '#ffcc00' : '#5eead4';
 
     const rings = [
-      { r: 64, pct: p.score, color: readyColor },
-      { r: 49, pct: sleepPct, color: 'var(--indigo)' },
-      { r: 34, pct: weekly.goalPct, color: 'var(--cyan)' },
+      { id: 'ringReady', r: 64, pct: p.score, color: readyColor, end: readyEnd },
+      { id: 'ringSleep', r: 49, pct: sleepPct, color: 'var(--indigo)', end: '#9d9bff' },
+      { id: 'ringWeekly', r: 34, pct: weekly.goalPct, color: 'var(--cyan)', end: '#64d2ff' },
     ];
+
+    const defs =
+      '<defs>' +
+      rings
+        .map(
+          ({ id, color, end }) =>
+            `<linearGradient id="${id}" x1="0%" y1="0%" x2="100%" y2="100%">` +
+            `<stop offset="0%" stop-color="${color}"/>` +
+            `<stop offset="100%" stop-color="${end}"/>` +
+            '</linearGradient>'
+        )
+        .join('') +
+      '<filter id="ringCapShadow" x="-15%" y="-15%" width="130%" height="130%">' +
+      '<feDropShadow dx="0" dy="1" stdDeviation="1.4" flood-color="#000000" flood-opacity="0.28"/>' +
+      '</filter></defs>';
 
     const paths = rings
       .map(
-        ({ r, pct, color }) =>
-          `<circle cx="78" cy="78" r="${r}" fill="none" stroke="${color}" stroke-opacity="0.2" stroke-width="12"/>` +
-          `<circle cx="78" cy="78" r="${r}" transform="rotate(-90 78 78)" fill="none" stroke="${color}" ` +
-          `stroke-width="12" stroke-linecap="round" pathLength="100" stroke-dasharray="${Math.max(2, pct)} 100"/>`
+        ({ id, r, pct, color }) =>
+          `<circle cx="78" cy="78" r="${r}" fill="none" stroke="${color}" stroke-opacity="0.18" stroke-width="12.5"/>` +
+          `<circle cx="78" cy="78" r="${r}" transform="rotate(-90 78 78)" fill="none" stroke="url(#${id})" ` +
+          `stroke-width="12.5" stroke-linecap="round" pathLength="100" stroke-dasharray="${Math.max(2, pct)} 100" filter="url(#ringCapShadow)"/>`
       )
       .join('');
 
     return (
       `<div class="rings-wrap" role="img" aria-label="Readiness ${p.score}%, Sleep ${sleepPct}%, Weekly goal ${weekly.goalPct}%">` +
-      `<svg viewBox="0 0 156 156" aria-hidden="true">${paths}</svg>` +
+      `<svg viewBox="0 0 156 156" aria-hidden="true">${defs}${paths}</svg>` +
       `<div class="rings-center"><strong>${p.score}</strong><span>SCORE</span></div>` +
       '</div>'
     );
@@ -355,8 +371,8 @@
         const isTarget = val === 75;
         return (
           `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" ` +
-          `stroke="${isTarget ? 'var(--ok)' : 'var(--border)'}" stroke-width="1"${isTarget ? ' stroke-dasharray="4 3"' : ''}/>` +
-          `<text x="${padL - 5}" y="${(Number(y) + 3.5).toFixed(1)}" text-anchor="end" font-size="9.5" fill="${isTarget ? 'var(--ok-ink)' : 'var(--ink-3)'}" font-weight="700">${val}</text>`
+          `stroke="${isTarget ? 'var(--ok)' : 'var(--border)'}" stroke-opacity="${isTarget ? '0.65' : '0.65'}" stroke-width="1"${isTarget ? ' stroke-dasharray="4 3"' : ''}/>` +
+          `<text x="${padL - 5}" y="${(Number(y) + 3.5).toFixed(1)}" text-anchor="end" font-size="9.5" fill="${isTarget ? 'var(--ok-ink)' : 'var(--ink-3)'}" font-weight="${isTarget ? '600' : '500'}">${val}</text>`
         );
       })
       .join('');
@@ -368,7 +384,8 @@
         const isAct = i === active;
         const color = c.pt.score >= 75 ? 'var(--ok)' : c.pt.score >= 45 ? 'var(--warn)' : 'var(--rest)';
         return (
-          `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${isAct ? 6 : 3.5}" ` +
+          (isAct ? `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="10" fill="${color}" fill-opacity="0.18"/>` : '') +
+          `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${isAct ? 5.5 : 3.5}" ` +
           `fill="${color}" stroke="var(--surface)" stroke-width="2"/>`
         );
       })
@@ -380,7 +397,7 @@
         if (i % step !== 0 && i !== coords.length - 1) return '';
         return (
           `<text x="${c.x.toFixed(1)}" y="${H - 5}" text-anchor="middle" font-size="9.5" ` +
-          `fill="${i === active ? 'var(--ink)' : 'var(--ink-3)'}" font-weight="700">${esc(c.pt.label || '')}</text>`
+          `fill="${i === active ? 'var(--ink)' : 'var(--ink-3)'}" font-weight="${i === active ? '600' : '500'}">${esc(c.pt.label || '')}</text>`
         );
       })
       .join('');
@@ -389,13 +406,13 @@
     return (
       `<svg class="area-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Readiness trend chart">` +
       '<defs><linearGradient id="readinessGrad" x1="0" y1="0" x2="0" y2="1">' +
-      '<stop offset="0%" stop-color="var(--blue)" stop-opacity="0.34"/>' +
-      '<stop offset="100%" stop-color="var(--blue)" stop-opacity="0.02"/>' +
+      '<stop offset="0%" stop-color="var(--blue)" stop-opacity="0.28"/>' +
+      '<stop offset="100%" stop-color="var(--blue)" stop-opacity="0.0"/>' +
       '</linearGradient></defs>' +
       gridLines +
-      `<line x1="${actCoord.x.toFixed(1)}" y1="${padT}" x2="${actCoord.x.toFixed(1)}" y2="${(padT + innerH).toFixed(1)}" stroke="var(--control-border)" stroke-width="1" stroke-dasharray="2 2"/>` +
+      `<line x1="${actCoord.x.toFixed(1)}" y1="${padT}" x2="${actCoord.x.toFixed(1)}" y2="${(padT + innerH).toFixed(1)}" stroke="var(--border)" stroke-width="1" stroke-dasharray="2 3"/>` +
       `<path d="${areaD}" fill="url(#readinessGrad)"/>` +
-      `<path d="${lineD}" fill="none" stroke="var(--blue)" stroke-width="2.6" stroke-linecap="round"/>` +
+      `<path d="${lineD}" fill="none" stroke="var(--blue)" stroke-width="2.5" stroke-linecap="round"/>` +
       dots +
       xLabels +
       '</svg>'

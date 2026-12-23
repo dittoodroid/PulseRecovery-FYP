@@ -20,19 +20,32 @@
 
 html {
   font-size: 16px;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
   margin: 0;
-  background: #000000;
-  color: #ffffff;
-  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', Pulse, 'Segoe UI', Roboto, sans-serif;
+  background: #e5e5ea;
+  color: #1c1c1e;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', Pulse, 'Segoe UI', Roboto, sans-serif;
   font-size: 1rem;
   line-height: 1.45;
   display: grid;
   place-items: center;
   min-height: 100dvh;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.2s ease;
+}
+
+body:has(#app.dark) {
+  background: #09090b;
+  color: #ffffff;
+}
+
+::selection {
+  background: var(--blue-soft);
+  color: var(--ink);
 }
 
 button,
@@ -54,31 +67,33 @@ label[for],
 [role='tab'] {
   cursor: pointer;
   touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 :disabled,
 [aria-disabled='true'] {
   cursor: not-allowed;
-  opacity: 0.48;
+  opacity: 0.42;
 }
 
 button {
   min-height: 44px;
   min-width: 44px;
   padding: 0 14px;
-  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, opacity 0.14s ease;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, opacity 0.14s ease, transform 0.12s ease;
 }
 
 button:hover:not(:disabled) {
-  opacity: 0.9;
+  opacity: 0.92;
 }
 
 button:active:not(:disabled) {
-  opacity: 0.76;
+  opacity: 0.78;
+  transform: scale(0.985);
 }
 
 :focus-visible {
-  outline: 2px solid var(--blue-ink);
+  outline: 2px solid var(--blue);
   outline-offset: 2px;
 }
 
@@ -87,13 +102,15 @@ select,
 textarea {
   width: 100%;
   min-height: 44px;
-  background: var(--surface-2);
-  border: 1px solid var(--control-border);
-  border-radius: 12px;
+  background: var(--field-bg);
+  border: 1px solid var(--field-border);
+  border-radius: var(--r-md);
   padding: 10px 14px;
   font-size: 1rem;
+  font-weight: 400;
   color: var(--ink);
-  transition: border-color 0.14s ease;
+  caret-color: var(--blue);
+  transition: border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
 }
 
 input::placeholder,
@@ -104,17 +121,18 @@ textarea::placeholder {
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  border-color: var(--blue-ink);
-  outline: 2px solid var(--blue-ink);
-  outline-offset: 1px;
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px var(--blue-ring);
+  outline: none;
 }
 
 [aria-invalid='true'] {
   border-color: var(--rest);
+  box-shadow: 0 0 0 3px var(--rest-soft);
 }
 
 textarea {
-  min-height: 86px;
+  min-height: 88px;
   resize: vertical;
   line-height: 1.45;
 }
@@ -122,20 +140,21 @@ textarea {
 label,
 fieldset.control-group legend {
   display: block;
-  font-size: 0.875rem;
-  font-weight: 700;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: -0.005em;
   color: var(--ink-2);
   margin-bottom: 6px;
 }
 
 .field {
-  margin-bottom: 14px;
+  margin-bottom: 15px;
 }
 
 fieldset.control-group {
   border: 0;
   padding: 0;
-  margin: 0 0 14px;
+  margin: 0 0 15px;
   min-width: 0;
 }
 
@@ -158,7 +177,7 @@ summary {
   align-items: center;
   justify-content: space-between;
   font-size: 0.875rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--blue-ink);
   min-height: 44px;
 }
@@ -170,11 +189,12 @@ summary::-webkit-details-marker {
 summary::after {
   content: '+';
   font-size: 1.125rem;
+  font-weight: 400;
   color: var(--ink-3);
 }
 
 details[open] summary::after {
-  content: '-';
+  content: '−';
 }
 
 [hidden] {
@@ -199,10 +219,10 @@ details[open] summary::after {
   left: 12px;
   z-index: 100;
   padding: 10px 16px;
-  border-radius: 10px;
+  border-radius: var(--r-md);
   background: #0071e3;
   color: #ffffff;
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: none;
 }
 
@@ -214,40 +234,64 @@ details[open] summary::after {
   font-variant-numeric: tabular-nums;
 }
 
-/* Apple iOS Light theme */
+/* =========================================================
+   Apple iOS Light Theme (HIG Semantic Tokens)
+   ========================================================= */
 #app {
+  --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', Pulse, 'Segoe UI', sans-serif;
+  --font-rounded: 'SF Pro Rounded', -apple-system, BlinkMacSystemFont, 'SF Pro Display', Pulse, 'Segoe UI', sans-serif;
+
+  /* Disciplined radius scale (inner = outer - padding) */
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 20px;
+  --r-xl: 28px;
+  --r-pill: 999px;
+
   --bg: #f2f2f7;
+  --sidebar-bg: #f6f6fa;
   --surface: #ffffff;
-  --surface-2: #e5e5ea;
-  --border: #d1d1d6;
+  --surface-2: rgba(118, 118, 128, 0.12);
+  --surface-hover: rgba(60, 60, 67, 0.045);
+  --field-bg: rgba(118, 118, 128, 0.11);
+  --field-border: rgba(60, 60, 67, 0.14);
+  --border: rgba(60, 60, 67, 0.14);
   --control-border: #6e6e73;
+
   --ink: #1c1c1e;
   --ink-2: #3a3a3c;
-  --ink-3: #545458;
+  --ink-3: #636366;
 
-  --blue: #0066cc;
-  --blue-ink: #005bb5;
-  --blue-soft: #e0f0ff;
-  --cta-bg: #0066cc;
+  --blue: #007aff;
+  --blue-ink: #0066d6;
+  --blue-soft: rgba(0, 122, 255, 0.12);
+  --blue-ring: rgba(0, 122, 255, 0.22);
+  --cta-bg: #0071e3;
   --cta-fg: #ffffff;
 
-  --ok: #14843d;
-  --ok-ink: #0b6b2b;
-  --ok-soft: #dcfce7;
-  --warn: #c25e00;
-  --warn-ink: #8a4300;
-  --warn-soft: #ffedd5;
-  --rest: #d71947;
-  --rest-ink: #9f1239;
-  --rest-soft: #ffe4e6;
+  --ok: #28a745;
+  --ok-ink: #117a37;
+  --ok-soft: rgba(40, 167, 69, 0.13);
+  --warn: #e07b00;
+  --warn-ink: #9a5200;
+  --warn-soft: rgba(255, 149, 0, 0.15);
+  --rest: #e0204c;
+  --rest-ink: #b01338;
+  --rest-soft: rgba(255, 45, 85, 0.13);
 
-  --indigo: #4f46e5;
-  --indigo-ink: #4338ca;
-  --cyan: #0284c7;
-  --cyan-ink: #0369a1;
+  --indigo: #5856d6;
+  --indigo-ink: #4340bf;
+  --cyan: #0099d6;
+  --cyan-ink: #0073a8;
 
-  --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
-  --space-section: 20px;
+  --card-border: 0.5px solid rgba(60, 60, 67, 0.08);
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 14px rgba(0, 0, 0, 0.025);
+  --seg-thumb: #ffffff;
+  --seg-thumb-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 0.5px 1px rgba(0, 0, 0, 0.06);
+  --bubble-in: #e9e9eb;
+  --frame-shadow: 0 24px 64px rgba(0, 0, 0, 0.12), 0 2px 10px rgba(0, 0, 0, 0.05);
+
+  --space-section: 24px;
   --space-stack: 12px;
 
   width: 100%;
@@ -259,41 +303,57 @@ details[open] summary::after {
   overflow-x: hidden;
   background: var(--bg);
   color: var(--ink);
+  accent-color: var(--blue);
+  color-scheme: light;
 }
 
-/* Apple iOS OLED Dark theme (default) */
+/* =========================================================
+   Apple iOS OLED Dark Theme (Default)
+   ========================================================= */
 #app.dark {
   --bg: #000000;
+  --sidebar-bg: #111113;
   --surface: #1c1c1e;
-  --surface-2: #2c2c2e;
-  --border: #38383a;
+  --surface-2: rgba(118, 118, 128, 0.24);
+  --surface-hover: rgba(255, 255, 255, 0.055);
+  --field-bg: rgba(118, 118, 128, 0.22);
+  --field-border: rgba(255, 255, 255, 0.09);
+  --border: rgba(255, 255, 255, 0.11);
   --control-border: #8e8e93;
+
   --ink: #ffffff;
   --ink-2: #d1d1d6;
-  --ink-3: #aeaeb2;
+  --ink-3: #98989f;
 
   --blue: #0a84ff;
-  --blue-ink: #64b5ff;
-  --blue-soft: #0c2747;
-  --cta-bg: #0071e3;
+  --blue-ink: #5cb0ff;
+  --blue-soft: rgba(10, 132, 255, 0.18);
+  --blue-ring: rgba(10, 132, 255, 0.32);
+  --cta-bg: #0a84ff;
   --cta-fg: #ffffff;
 
   --ok: #30d158;
-  --ok-ink: #32d74b;
-  --ok-soft: #0c2e17;
+  --ok-ink: #38db61;
+  --ok-soft: rgba(48, 209, 88, 0.16);
   --warn: #ff9f0a;
   --warn-ink: #ffb340;
-  --warn-soft: #332108;
+  --warn-soft: rgba(255, 159, 10, 0.18);
   --rest: #ff375f;
   --rest-ink: #ff6482;
-  --rest-soft: #38111b;
+  --rest-soft: rgba(255, 55, 95, 0.18);
 
   --indigo: #5e5ce6;
   --indigo-ink: #9d9bff;
   --cyan: #32ade6;
   --cyan-ink: #64d2ff;
 
-  --card-shadow: none;
+  --card-border: 0.5px solid rgba(255, 255, 255, 0.08);
+  --card-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.08);
+  --seg-thumb: #3a3a3c;
+  --seg-thumb-shadow: 0 1px 4px rgba(0, 0, 0, 0.45), inset 0 0.5px 0 rgba(255, 255, 255, 0.1);
+  --bubble-in: #262629;
+  --frame-shadow: 0 28px 80px rgba(0, 0, 0, 0.78), 0 0 0 0.5px rgba(255, 255, 255, 0.14);
+
   color-scheme: dark;
 }
 
@@ -302,11 +362,13 @@ details[open] summary::after {
   min-width: 0;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 16px 16px calc(92px + env(safe-area-inset-bottom));
-  scroll-padding-bottom: 104px;
+  padding: 18px 16px calc(94px + env(safe-area-inset-bottom));
+  scroll-padding-bottom: 108px;
   display: flex;
   flex-direction: column;
   gap: var(--space-stack);
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
 }
 
 #app main > *,
@@ -332,8 +394,9 @@ details[open] summary::after {
 }
 
 .brand-word {
+  font-family: var(--font-display);
   font-size: 1.0625rem;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.025em;
   color: var(--ink);
 }
 
@@ -349,11 +412,11 @@ details[open] summary::after {
 .proto-pill {
   display: inline-flex;
   align-items: center;
-  padding: 2px 8px;
-  border-radius: 999px;
+  padding: 3px 9px;
+  border-radius: var(--r-pill);
   font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  font-weight: 600;
+  letter-spacing: 0.03em;
   text-transform: uppercase;
   background: var(--blue-soft);
   color: var(--blue-ink);
@@ -365,22 +428,23 @@ details[open] summary::after {
   align-items: flex-end;
   justify-content: space-between;
   gap: 12px;
-  padding-top: 4px;
+  padding: 2px 2px 4px;
 }
 
 .date-kicker {
   font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
+  font-weight: 600;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--ink-3);
   margin-bottom: 2px;
 }
 
 .page-head h1 {
-  font-size: clamp(1.75rem, 4.2vw, 2.125rem);
+  font-family: var(--font-display);
+  font-size: clamp(1.875rem, 4.4vw, 2.1875rem);
   font-weight: 700;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.032em;
   line-height: 1.08;
 }
 
@@ -389,12 +453,14 @@ details[open] summary::after {
   align-items: center;
   gap: 6px;
   min-width: 0;
+  padding-bottom: 2px;
 }
 
 .sub-head h1 {
+  font-family: var(--font-display);
   font-size: clamp(1.375rem, 3vw, 1.625rem);
   font-weight: 700;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.028em;
   line-height: 1.15;
 }
 
@@ -411,32 +477,36 @@ details[open] summary::after {
   justify-content: space-between;
   gap: 8px;
   margin-top: calc(var(--space-section) - var(--space-stack));
+  padding: 0 2px;
 }
 
 .section-head h2 {
+  font-family: var(--font-display);
   font-size: 1.25rem;
   font-weight: 700;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.022em;
 }
 
 .eyebrow {
   font-size: 0.75rem;
-  font-weight: 700;
+  font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--ink-3);
-  margin-top: 8px;
-  padding-left: 4px;
+  margin-top: 10px;
+  padding-left: 14px;
 }
 
 .muted {
   color: var(--ink-2);
   font-size: 0.9375rem;
+  font-weight: 400;
 }
 
 .muted-xs {
   color: var(--ink-3);
   font-size: 0.8125rem;
+  font-weight: 400;
 }
 
 /* Colored Apple Health category labels */
@@ -445,7 +515,7 @@ details[open] summary::after {
   align-items: center;
   gap: 5px;
   font-size: 0.8125rem;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.01em;
 }
 
@@ -473,15 +543,16 @@ details[open] summary::after {
   color: var(--cyan-ink);
 }
 
-/* Bold solid Apple status pill */
+/* Semantic Status Pill */
 .status-pill {
   display: inline-flex;
   align-items: center;
   gap: 5px;
   padding: 4px 10px;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   font-size: 0.75rem;
-  font-weight: 700;
+  font-weight: 600;
+  letter-spacing: -0.005em;
   line-height: 1.2;
   white-space: nowrap;
 }
@@ -505,10 +576,10 @@ details[open] summary::after {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 3px 9px;
-  border-radius: 999px;
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
   font-size: 0.75rem;
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
   background: var(--surface-2);
   color: var(--ink-2);
@@ -534,29 +605,32 @@ details[open] summary::after {
   color: var(--blue-ink);
 }
 
-/* Buttons (>= 44x44px hit targets) */
+/* Buttons (>= 44x44px hit targets, Apple HIG styling) */
 .btn-primary {
   width: 100%;
   min-height: 46px;
-  border-radius: 12px;
+  border-radius: var(--r-md);
   background: var(--cta-bg);
   color: var(--cta-fg);
-  font-weight: 700;
+  font-weight: 600;
   font-size: 0.9375rem;
+  letter-spacing: -0.01em;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 7px;
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.28);
 }
 
 .btn-secondary {
   width: 100%;
   min-height: 44px;
-  border-radius: 12px;
+  border-radius: var(--r-md);
   background: var(--surface-2);
   color: var(--ink);
-  font-weight: 700;
+  font-weight: 600;
   font-size: 0.9375rem;
+  letter-spacing: -0.01em;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -566,11 +640,12 @@ details[open] summary::after {
 .btn-tint {
   width: 100%;
   min-height: 44px;
-  border-radius: 12px;
+  border-radius: var(--r-md);
   background: var(--blue-soft);
   color: var(--blue-ink);
-  font-weight: 700;
+  font-weight: 600;
   font-size: 0.9375rem;
+  letter-spacing: -0.01em;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -580,11 +655,12 @@ details[open] summary::after {
 .btn-danger {
   width: 100%;
   min-height: 44px;
-  border-radius: 12px;
+  border-radius: var(--r-md);
   background: var(--rest-soft);
   color: var(--rest-ink);
-  font-weight: 700;
+  font-weight: 600;
   font-size: 0.9375rem;
+  letter-spacing: -0.01em;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -595,7 +671,7 @@ details[open] summary::after {
   min-height: 44px;
   padding: 0 6px;
   font-size: 0.9375rem;
-  font-weight: 700;
+  font-weight: 400;
   color: var(--blue-ink);
   display: inline-flex;
   align-items: center;
@@ -604,25 +680,27 @@ details[open] summary::after {
 .btn-sm {
   width: auto;
   min-height: 44px;
-  padding: 0 14px;
-  border-radius: 10px;
+  padding: 0 15px;
+  border-radius: var(--r-sm);
   font-size: 0.875rem;
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
 }
 
 .btn-pill {
   min-height: 44px;
-  padding: 0 15px;
-  border-radius: 999px;
+  padding: 0 16px;
+  border-radius: var(--r-pill);
   background: var(--cta-bg);
   color: var(--cta-fg);
   font-size: 0.875rem;
-  font-weight: 700;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   display: inline-flex;
   align-items: center;
   gap: 5px;
   white-space: nowrap;
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.28);
 }
 
 .icon-btn {
@@ -631,8 +709,9 @@ details[open] summary::after {
   min-height: 44px;
   min-width: 44px;
   padding: 0;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: var(--surface);
+  border: var(--card-border);
   color: var(--blue-ink);
   display: inline-grid;
   place-items: center;
@@ -642,17 +721,19 @@ details[open] summary::after {
 
 .icon-btn.plain {
   background: transparent;
+  border: 0;
   box-shadow: none;
   color: var(--blue-ink);
 }
 
+/* Unread tips badge on notification bell */
 .icon-btn .dot {
   position: absolute;
   top: 9px;
   right: 10px;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--r-pill);
   background: var(--rest);
   border: 2px solid var(--surface);
 }
@@ -660,19 +741,20 @@ details[open] summary::after {
 .btn-row {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  gap: 8px;
+  gap: 10px;
 }
 
-/* iOS Cards & Layouts */
+/* iOS Continuous-Curve Cards & Layouts */
 .card {
   background: var(--surface);
-  border-radius: 18px;
-  padding: 16px;
+  border: var(--card-border);
+  border-radius: var(--r-lg);
+  padding: 18px;
   box-shadow: var(--card-shadow);
 }
 
 .card-tight {
-  padding: 14px;
+  padding: 14px 16px;
 }
 
 .two-col-grid {
@@ -715,11 +797,13 @@ details[open] summary::after {
 
 .empty-state {
   text-align: center;
-  padding: 24px 16px;
+  padding: 28px 18px;
   background: var(--surface);
-  border-radius: 18px;
-  color: var(--ink-2);
+  border: var(--card-border);
+  border-radius: var(--r-lg);
+  color: var(--ink-3);
   font-size: 0.9375rem;
+  box-shadow: var(--card-shadow);
 }
 
 .error-banner {
@@ -728,38 +812,36 @@ details[open] summary::after {
   justify-content: space-between;
   gap: 12px;
   padding: 12px 14px;
-  border-radius: 14px;
+  border-radius: var(--r-md);
   background: var(--rest-soft);
   color: var(--rest-ink);
   font-size: 0.875rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 
-/* Bold Apple Fitness Hero Summary Card */
+/* Apple Fitness Hero Summary Card (quiet surface, 3-ring gauge as the bright spot) */
 .readiness-hero {
-  background: radial-gradient(120% 90% at 0% 0%, var(--ok-soft), transparent 65%), var(--surface);
+  background: var(--surface);
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 15px;
 }
 
-.readiness-hero[data-status='moderate'] {
-  background: radial-gradient(120% 90% at 0% 0%, var(--warn-soft), transparent 65%), var(--surface);
-}
-
-.readiness-hero[data-status='rest'] {
-  background: radial-gradient(120% 90% at 0% 0%, var(--rest-soft), transparent 65%), var(--surface);
+.readiness-hero > p.muted {
+  font-weight: 400 !important;
+  color: var(--ink-2);
+  line-height: 1.42;
 }
 
 .hero-main {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 18px;
 }
 
 .rings-wrap {
-  width: 132px;
-  height: 132px;
+  width: 136px;
+  height: 136px;
   position: relative;
   flex-shrink: 0;
 }
@@ -780,7 +862,8 @@ details[open] summary::after {
 }
 
 .rings-center strong {
-  font-size: 1.75rem;
+  font-family: var(--font-rounded);
+  font-size: 1.65rem;
   font-weight: 700;
   letter-spacing: -0.04em;
   line-height: 1;
@@ -788,9 +871,9 @@ details[open] summary::after {
 }
 
 .rings-center span {
-  font-size: 0.5625rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
+  font-size: 0.5rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
   color: var(--ink-3);
   margin-top: 2px;
 }
@@ -800,10 +883,11 @@ details[open] summary::after {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 8px;
 }
 
 .ring-legend h2 {
+  font-family: var(--font-display);
   font-size: 1.25rem;
   font-weight: 700;
   letter-spacing: -0.025em;
@@ -815,21 +899,23 @@ details[open] summary::after {
   align-items: center;
   justify-content: space-between;
   font-size: 0.875rem;
-  font-weight: 700;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
 .ring-metric .lbl {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
+  font-weight: 400;
   color: var(--ink-2);
 }
 
+/* Ring legend bar key (matches Apple Fitness legend style) */
 .ring-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
+  width: 12px;
+  height: 4px;
+  border-radius: var(--r-pill);
   flex-shrink: 0;
 }
 
@@ -856,31 +942,37 @@ details[open] summary::after {
 .countdown-bar {
   display: flex;
   flex-direction: column;
-  gap: 7px;
-  padding-top: 12px;
-  border-top: 1px solid var(--border);
+  gap: 8px;
+  padding-top: 13px;
+  border-top: 0.5px solid var(--border);
 }
 
 .countdown-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   font-size: 0.8125rem;
-  font-weight: 700;
-  color: var(--ink-2);
+  font-weight: 400;
+  color: var(--ink-3);
   font-variant-numeric: tabular-nums;
 }
 
+.countdown-row span:first-child {
+  color: var(--ink-2);
+  font-weight: 600;
+}
+
 .progress-track {
-  height: 8px;
-  border-radius: 999px;
+  height: 6px;
+  border-radius: var(--r-pill);
   background: var(--surface-2);
   overflow: hidden;
 }
 
 .progress-fill {
   height: 100%;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: var(--blue);
 }
 
@@ -900,23 +992,30 @@ details[open] summary::after {
   background: var(--indigo);
 }
 
-/* Highlight Vital Tiles */
+/* Apple Health Highlight Vital Tiles */
 .vital-card {
   width: 100%;
-  min-height: 122px;
-  padding: 14px;
-  border-radius: 18px;
+  min-height: 126px;
+  padding: 16px;
+  border-radius: var(--r-lg);
   background: var(--surface);
+  border: var(--card-border);
   box-shadow: var(--card-shadow);
   text-align: left;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
+}
+
+.vital-card:hover:not(:disabled) {
+  opacity: 1;
+  background: color-mix(in srgb, var(--surface) 94%, var(--ink) 3%);
 }
 
 .vital-big {
-  font-size: 1.9rem;
+  font-family: var(--font-rounded);
+  font-size: 2rem;
   font-weight: 700;
   letter-spacing: -0.04em;
   line-height: 1;
@@ -925,8 +1024,9 @@ details[open] summary::after {
 }
 
 .vital-big small {
+  font-family: var(--font-display);
   font-size: 0.9375rem;
-  font-weight: 700;
+  font-weight: 400;
   color: var(--ink-3);
   margin-left: 2px;
 }
@@ -939,8 +1039,8 @@ details[open] summary::after {
 }
 
 .heat-seg {
-  height: 7px;
-  border-radius: 3px;
+  height: 6px;
+  border-radius: var(--r-pill);
   background: var(--surface-2);
 }
 
@@ -961,7 +1061,7 @@ details[open] summary::after {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   gap: 8px;
-  margin-top: 12px;
+  margin-top: 14px;
   align-items: end;
 }
 
@@ -969,12 +1069,12 @@ details[open] summary::after {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
 }
 
 .load-val {
   font-size: 0.6875rem;
-  font-weight: 700;
+  font-weight: 400;
   color: var(--ink-3);
   min-height: 14px;
   font-variant-numeric: tabular-nums;
@@ -982,9 +1082,9 @@ details[open] summary::after {
 
 .load-well {
   width: 100%;
-  max-width: 34px;
-  height: 68px;
-  border-radius: 8px;
+  max-width: 32px;
+  height: 74px;
+  border-radius: var(--r-sm);
   background: var(--surface-2);
   display: flex;
   align-items: flex-end;
@@ -994,29 +1094,38 @@ details[open] summary::after {
 
 .load-bar-fill {
   width: 100%;
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   background: var(--warn);
 }
 
 .load-rest-tag {
   font-size: 0.6875rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--ink-3);
-  margin-bottom: 6px;
+  margin-bottom: 7px;
+  opacity: 0.72;
 }
 
 .load-day {
   font-size: 0.75rem;
-  font-weight: 700;
+  font-weight: 400;
   color: var(--ink-3);
+  width: 24px;
+  height: 24px;
+  border-radius: var(--r-pill);
+  display: grid;
+  place-items: center;
 }
 
 .load-col.today .load-day {
-  color: var(--blue-ink);
+  background: var(--blue);
+  color: #ffffff;
+  font-weight: 600;
 }
 
-.load-col.today .load-well {
-  box-shadow: 0 0 0 2px var(--blue);
+.load-col.today .load-val {
+  color: var(--ink);
+  font-weight: 600;
 }
 
 /* Interactive Readiness Area Chart */
@@ -1025,11 +1134,12 @@ details[open] summary::after {
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
-  margin: 4px 0 8px;
+  margin: 6px 0 10px;
 }
 
 .chart-callout strong {
-  font-size: 1.85rem;
+  font-family: var(--font-rounded);
+  font-size: 1.95rem;
   font-weight: 700;
   letter-spacing: -0.04em;
   line-height: 1;
@@ -1046,13 +1156,13 @@ details[open] summary::after {
 .donut-layout {
   display: flex;
   align-items: center;
-  gap: 18px;
-  margin-top: 10px;
+  gap: 20px;
+  margin-top: 12px;
 }
 
 .donut-wrap {
-  width: 120px;
-  height: 120px;
+  width: 124px;
+  height: 124px;
   position: relative;
   flex-shrink: 0;
 }
@@ -1073,7 +1183,8 @@ details[open] summary::after {
 }
 
 .donut-center strong {
-  font-size: 1.25rem;
+  font-family: var(--font-rounded);
+  font-size: 1.35rem;
   font-weight: 700;
   line-height: 1;
   font-variant-numeric: tabular-nums;
@@ -1081,9 +1192,10 @@ details[open] summary::after {
 
 .donut-center span {
   font-size: 0.625rem;
-  font-weight: 700;
+  font-weight: 600;
+  letter-spacing: 0.06em;
   color: var(--ink-3);
-  margin-top: 2px;
+  margin-top: 3px;
 }
 
 .donut-legend {
@@ -1091,7 +1203,7 @@ details[open] summary::after {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 9px;
 }
 
 .donut-row {
@@ -1106,15 +1218,15 @@ details[open] summary::after {
 .donut-name {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  font-weight: 700;
+  gap: 8px;
+  font-weight: 400;
   color: var(--ink);
 }
 
 .donut-swatch {
-  width: 10px;
-  height: 10px;
-  border-radius: 3px;
+  width: 12px;
+  height: 4px;
+  border-radius: var(--r-pill);
   flex-shrink: 0;
 }
 
@@ -1122,8 +1234,8 @@ details[open] summary::after {
 .telemetry-row {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  border-top: 1px solid var(--border);
-  padding-top: 10px;
+  border-top: 0.5px solid var(--border);
+  padding-top: 12px;
 }
 
 .telemetry-row.solo {
@@ -1134,7 +1246,7 @@ details[open] summary::after {
 .telemetry-cell {
   text-align: center;
   padding: 0 4px;
-  border-right: 1px solid var(--border);
+  border-right: 0.5px solid var(--border);
 }
 
 .telemetry-cell:last-child {
@@ -1143,8 +1255,9 @@ details[open] summary::after {
 
 .telemetry-cell strong {
   display: block;
-  font-size: 1rem;
-  font-weight: 700;
+  font-family: var(--font-rounded);
+  font-size: 1.0625rem;
+  font-weight: 600;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
@@ -1152,34 +1265,51 @@ details[open] summary::after {
 .telemetry-cell span {
   display: block;
   font-size: 0.75rem;
+  font-weight: 400;
   color: var(--ink-3);
+  margin-top: 1px;
 }
 
-/* iOS Inset Grouped Lists with Solid Colored Icon Badges */
+/* iOS Inset Grouped Lists with Inset Hairline Separators */
 .list-group {
   background: var(--surface);
-  border-radius: 18px;
+  border: var(--card-border);
+  border-radius: var(--r-lg);
   overflow: hidden;
   box-shadow: var(--card-shadow);
 }
 
 .list-item {
   width: 100%;
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 11px 15px;
+  padding: 12px 16px;
   text-align: left;
-  border-bottom: 1px solid var(--border);
   min-height: 54px;
+  border-radius: 0;
 }
 
-.list-item:last-child {
-  border-bottom: 0;
+.list-item:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 58px;
+  right: 0;
+  bottom: 0;
+  height: 0.5px;
+  background: var(--border);
+  pointer-events: none;
 }
 
 button.list-item:hover {
+  background: var(--surface-hover);
+  opacity: 1;
+}
+
+button.list-item:active {
+  transform: none;
   background: var(--surface-2);
   opacity: 1;
 }
@@ -1195,12 +1325,13 @@ button.list-item:hover {
 .ios-icon {
   width: 30px;
   height: 30px;
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   background: var(--blue);
   color: #ffffff;
   display: grid;
   place-items: center;
   flex-shrink: 0;
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.24);
 }
 
 .ios-icon.ok {
@@ -1230,47 +1361,51 @@ button.list-item:hover {
 
 .list-item-title {
   font-size: 0.9375rem;
-  font-weight: 700;
+  font-weight: 400;
+  letter-spacing: -0.01em;
   color: var(--ink);
   display: block;
 }
 
 .list-item-title.danger {
   color: var(--rest-ink);
+  font-weight: 600;
 }
 
 .list-item-sub {
   font-size: 0.8125rem;
+  font-weight: 400;
   color: var(--ink-3);
   display: block;
+  margin-top: 1px;
 }
 
 .list-item-end {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   color: var(--ink-3);
   font-size: 0.875rem;
-  font-weight: 700;
+  font-weight: 400;
   flex-shrink: 0;
 }
 
-/* iOS Segmented Picker */
+/* iOS Segmented Picker (UISegmentedControl) */
 .seg {
   display: flex;
   background: var(--surface-2);
-  border-radius: 11px;
+  border-radius: var(--r-md);
   padding: 3px;
-  gap: 3px;
+  gap: 2px;
 }
 
 .seg button {
   flex: 1;
   min-height: 44px;
   padding: 0 10px;
-  border-radius: 9px;
+  border-radius: var(--r-sm);
   font-size: 0.875rem;
-  font-weight: 700;
+  font-weight: 400;
   color: var(--ink-2);
   display: inline-flex;
   align-items: center;
@@ -1279,9 +1414,10 @@ button.list-item:hover {
 }
 
 .seg button.active {
-  background: var(--surface);
+  background: var(--seg-thumb);
   color: var(--ink);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16);
+  font-weight: 600;
+  box-shadow: var(--seg-thumb-shadow);
 }
 
 /* Chips & Pickers */
@@ -1293,19 +1429,22 @@ button.list-item:hover {
 
 .chip {
   min-height: 44px;
-  padding: 0 14px;
-  border-radius: 999px;
+  padding: 0 15px;
+  border-radius: var(--r-pill);
   background: var(--surface);
+  border: var(--card-border);
   color: var(--ink-2);
   font-size: 0.875rem;
-  font-weight: 700;
+  font-weight: 400;
   white-space: nowrap;
   box-shadow: var(--card-shadow);
 }
 
 .chip.active {
   background: var(--cta-bg);
+  border-color: transparent;
   color: var(--cta-fg);
+  font-weight: 600;
 }
 
 .sport-grid {
@@ -1317,17 +1456,18 @@ button.list-item:hover {
 .sport-chip {
   min-height: 44px;
   padding: 0 10px;
-  border-radius: 12px;
+  border-radius: var(--r-md);
   background: var(--surface-2);
   color: var(--ink-2);
   font-size: 0.875rem;
-  font-weight: 700;
+  font-weight: 400;
 }
 
 .sport-chip.active {
   background: var(--blue-soft);
   color: var(--blue-ink);
-  box-shadow: inset 0 0 0 2px var(--blue);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1.5px var(--blue);
 }
 
 .fatigue-grid {
@@ -1340,27 +1480,31 @@ button.list-item:hover {
 .fatigue-btn {
   min-height: 44px;
   padding: 0;
-  border-radius: 12px;
+  border-radius: var(--r-md);
   background: var(--surface-2);
   color: var(--ink);
+  font-family: var(--font-rounded);
   font-size: 0.9375rem;
-  font-weight: 700;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
 .fatigue-btn.active[data-tone='ok'] {
   background: var(--ok);
   color: #052010;
+  font-weight: 700;
 }
 
 .fatigue-btn.active[data-tone='warn'] {
   background: var(--warn);
   color: #241300;
+  font-weight: 700;
 }
 
 .fatigue-btn.active[data-tone='rest'] {
   background: var(--rest);
   color: #ffffff;
+  font-weight: 700;
 }
 
 .range-scale {
@@ -1385,7 +1529,7 @@ button.list-item:hover {
   top: 50%;
   transform: translateY(-50%);
   font-size: 0.875rem;
-  font-weight: 700;
+  font-weight: 400;
   color: var(--ink-3);
   pointer-events: none;
 }
@@ -1393,14 +1537,14 @@ button.list-item:hover {
 .field-hint {
   font-size: 0.8125rem;
   color: var(--blue-ink);
-  font-weight: 700;
+  font-weight: 600;
   margin-top: 6px;
 }
 
 .field-error {
   font-size: 0.8125rem;
   color: var(--rest-ink);
-  font-weight: 700;
+  font-weight: 600;
   margin-top: 6px;
 }
 
@@ -1409,7 +1553,7 @@ button.list-item:hover {
   display: block;
   width: 100%;
   height: auto;
-  border-radius: 14px;
+  border-radius: var(--r-md);
   background: var(--surface-2);
   color: var(--ink);
 }
@@ -1420,7 +1564,7 @@ button.list-item:hover {
   height: auto;
   aspect-ratio: 16 / 10;
   object-fit: cover;
-  border-radius: 14px;
+  border-radius: var(--r-md);
   background: var(--surface-2);
 }
 
@@ -1430,18 +1574,19 @@ button.list-item:hover {
   height: auto;
   aspect-ratio: 16 / 9;
   object-fit: cover;
-  border-radius: 16px;
+  border-radius: var(--r-lg);
   background: var(--surface-2);
 }
 
 /* Sharing Feed Cards */
 .post-card {
   background: var(--surface);
-  border-radius: 18px;
-  padding: 14px;
+  border: var(--card-border);
+  border-radius: var(--r-lg);
+  padding: 16px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 11px;
   box-shadow: var(--card-shadow);
 }
 
@@ -1455,25 +1600,27 @@ button.list-item:hover {
 .avatar {
   width: 38px;
   height: 38px;
-  border-radius: 50%;
+  border-radius: var(--r-pill);
   background: var(--blue-soft);
   color: var(--blue-ink);
   font-size: 0.8125rem;
-  font-weight: 700;
+  font-weight: 600;
   display: grid;
   place-items: center;
   flex-shrink: 0;
 }
 
 .avatar.lg {
-  width: 54px;
-  height: 54px;
+  width: 56px;
+  height: 56px;
   font-size: 1.25rem;
+  font-weight: 700;
 }
 
 .post-author {
   font-size: 0.9375rem;
-  font-weight: 700;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   color: var(--ink);
 }
 
@@ -1483,9 +1630,10 @@ button.list-item:hover {
 }
 
 .post-title {
+  font-family: var(--font-display);
   font-size: 1.0625rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-weight: 600;
+  letter-spacing: -0.018em;
 }
 
 .post-actions {
@@ -1497,11 +1645,11 @@ button.list-item:hover {
 .react-btn {
   min-height: 44px;
   padding: 0 14px;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: var(--surface-2);
   color: var(--ink-2);
   font-size: 0.875rem;
-  font-weight: 700;
+  font-weight: 400;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -1510,6 +1658,7 @@ button.list-item:hover {
 .react-btn.active {
   background: var(--rest-soft);
   color: var(--rest-ink);
+  font-weight: 600;
 }
 
 /* Coach 3-Tile Prescription & iMessage Chat */
@@ -1521,8 +1670,9 @@ button.list-item:hover {
 
 .rx-tile {
   background: var(--surface);
-  border-radius: 16px;
-  padding: 12px 10px;
+  border: var(--card-border);
+  border-radius: var(--r-lg);
+  padding: 13px 12px;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -1531,7 +1681,7 @@ button.list-item:hover {
 
 .rx-tile span {
   font-size: 0.6875rem;
-  font-weight: 700;
+  font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--ink-3);
@@ -1539,8 +1689,9 @@ button.list-item:hover {
 
 .rx-tile strong {
   font-size: 0.9375rem;
-  font-weight: 700;
-  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
 }
 
 .rx-tile.ok strong {
@@ -1568,23 +1719,26 @@ button.list-item:hover {
 }
 
 .tip-card {
-  flex: 0 0 230px;
+  flex: 0 0 236px;
   background: var(--surface);
-  border-radius: 16px;
-  padding: 13px;
+  border: var(--card-border);
+  border-radius: var(--r-lg);
+  padding: 15px;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
   box-shadow: var(--card-shadow);
 }
 
 .tip-card h3 {
   font-size: 0.9375rem;
-  font-weight: 700;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 .tip-card p {
   font-size: 0.8125rem;
+  line-height: 1.45;
   color: var(--ink-2);
 }
 
@@ -1595,10 +1749,10 @@ button.list-item:hover {
 }
 
 .bubble {
-  max-width: 86%;
+  max-width: 84%;
   padding: 10px 14px;
-  border-radius: 18px 18px 18px 5px;
-  background: var(--surface-2);
+  border-radius: var(--r-lg);
+  background: var(--bubble-in);
   font-size: 0.9375rem;
   line-height: 1.42;
   color: var(--ink);
@@ -1607,7 +1761,6 @@ button.list-item:hover {
 
 .bubble.mine {
   align-self: flex-end;
-  border-radius: 18px 18px 5px 18px;
   background: var(--cta-bg);
   color: var(--cta-fg);
 }
@@ -1626,7 +1779,7 @@ button.list-item:hover {
 .composer input {
   flex: 1;
   min-width: 0;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   padding-left: 16px;
 }
 
@@ -1634,18 +1787,19 @@ button.list-item:hover {
   width: 44px;
   height: 44px;
   padding: 0;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: var(--cta-bg);
   color: var(--cta-fg);
   display: grid;
   place-items: center;
   flex-shrink: 0;
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.28);
 }
 
 .safety-note {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   font-size: 0.75rem;
   color: var(--ink-3);
   padding: 2px 4px;
@@ -1654,11 +1808,12 @@ button.list-item:hover {
 /* Timers */
 .timer-display {
   text-align: center;
-  padding: 16px 12px;
+  padding: 20px 12px;
 }
 
 .timer-value {
-  font-size: 3.25rem;
+  font-family: var(--font-rounded);
+  font-size: 3.5rem;
   font-weight: 700;
   letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
@@ -1668,14 +1823,15 @@ button.list-item:hover {
 /* Welcome Hero */
 .welcome-hero {
   position: relative;
-  border-radius: 22px;
+  border-radius: var(--r-xl);
   overflow: hidden;
-  min-height: 310px;
+  min-height: 330px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 22px;
+  padding: 24px;
   background: #000000;
+  border: 0.5px solid rgba(255, 255, 255, 0.14);
 }
 
 .welcome-hero-img {
@@ -1691,7 +1847,7 @@ button.list-item:hover {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.68) 0%, rgba(0, 0, 0, 0.42) 45%, rgba(0, 0, 0, 0.9) 100%);
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.58) 0%, rgba(0, 0, 0, 0.28) 45%, rgba(0, 0, 0, 0.88) 100%);
   z-index: 1;
 }
 
@@ -1705,20 +1861,27 @@ button.list-item:hover {
   color: #ffffff;
 }
 
+.welcome-hero .proto-pill {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
 .welcome-copy h1 {
-  font-size: 2.125rem;
+  font-family: var(--font-display);
+  font-size: 2.25rem;
+  font-weight: 700;
   line-height: 1.06;
   letter-spacing: -0.035em;
   color: #ffffff;
 }
 
 .welcome-copy p {
-  margin-top: 6px;
+  margin-top: 8px;
   font-size: 0.9375rem;
-  color: #e5e5ea;
+  color: rgba(255, 255, 255, 0.84);
 }
 
-/* Frosted iOS Tab Bar (sole backdrop-filter surface) */
+/* Frosted iOS Tab Bar (sole backdrop-filter surface, navigation layer only) */
 nav.tabbar {
   position: fixed;
   left: 0;
@@ -1727,8 +1890,9 @@ nav.tabbar {
   z-index: 10;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  background: color-mix(in srgb, var(--surface) 84%, transparent);
-  backdrop-filter: saturate(180%) blur(20px);
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
+  backdrop-filter: saturate(190%) blur(24px);
+  -webkit-backdrop-filter: saturate(190%) blur(24px);
   border-top: 0.5px solid var(--border);
   padding: 6px 6px calc(8px + env(safe-area-inset-bottom));
   gap: 2px;
@@ -1741,19 +1905,20 @@ nav.tabbar .rail-brand {
 nav.tabbar button {
   min-height: 48px;
   padding: 4px 2px;
-  border-radius: 10px;
+  border-radius: var(--r-sm);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 3px;
   font-size: 0.6875rem;
-  font-weight: 700;
+  font-weight: 400;
   color: var(--ink-3);
 }
 
 nav.tabbar button.active {
   color: var(--blue-ink);
+  font-weight: 600;
 }
 
 nav.tabbar button svg {
@@ -1766,18 +1931,18 @@ nav.tabbar button svg {
   position: fixed;
   left: 50%;
   transform: translateX(-50%);
-  bottom: calc(82px + env(safe-area-inset-bottom));
+  bottom: calc(84px + env(safe-area-inset-bottom));
   width: fit-content;
   max-width: min(380px, calc(100vw - 32px));
   background: var(--ink);
   color: var(--bg);
   padding: 11px 18px;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   font-size: 0.875rem;
-  font-weight: 700;
+  font-weight: 600;
   text-align: center;
   pointer-events: none;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
   z-index: 30;
 }
 
@@ -1791,8 +1956,8 @@ nav.tabbar button svg {
 
 /* Admin Workspace */
 .admin-aside {
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
+  background: var(--sidebar-bg);
+  border-bottom: 0.5px solid var(--border);
   padding: 12px 16px;
   display: flex;
   flex-direction: column;
@@ -1814,9 +1979,9 @@ nav.tabbar button svg {
   flex: none;
   min-height: 44px;
   padding: 0 14px;
-  border-radius: 10px;
+  border-radius: var(--r-sm);
   font-size: 0.875rem;
-  font-weight: 700;
+  font-weight: 400;
   color: var(--ink-2);
   white-space: nowrap;
 }
@@ -1824,6 +1989,7 @@ nav.tabbar button svg {
 .admin-nav button.active {
   background: var(--blue-soft);
   color: var(--blue-ink);
+  font-weight: 600;
 }
 
 .admin-kpi-grid {
@@ -1834,14 +2000,16 @@ nav.tabbar button svg {
 
 .admin-kpi {
   background: var(--surface);
-  border-radius: 18px;
-  padding: 14px;
+  border: var(--card-border);
+  border-radius: var(--r-lg);
+  padding: 15px;
   box-shadow: var(--card-shadow);
 }
 
 .admin-kpi strong {
   display: block;
-  font-size: 1.85rem;
+  font-family: var(--font-rounded);
+  font-size: 1.9rem;
   line-height: 1.05;
   font-variant-numeric: tabular-nums;
 }
@@ -1861,6 +2029,7 @@ nav.tabbar button svg {
 .admin-kpi span {
   display: block;
   font-size: 0.8125rem;
+  font-weight: 400;
   color: var(--ink-3);
   margin-top: 3px;
 }
@@ -1870,13 +2039,14 @@ nav.tabbar button svg {
   #app {
     width: min(94vw, 720px);
     height: min(100dvh - 32px, 900px);
-    border-radius: 26px;
-    border: 1px solid var(--border);
+    border-radius: var(--r-xl);
+    border: 0.5px solid var(--border);
+    box-shadow: var(--frame-shadow);
     overflow: hidden;
   }
 
   #app main {
-    padding: 20px 24px calc(92px + env(safe-area-inset-bottom));
+    padding: 22px 26px calc(94px + env(safe-area-inset-bottom));
   }
 
   .two-col-grid {
@@ -1893,42 +2063,43 @@ nav.tabbar button svg {
 /* Desktop / iPadOS Sidebar Rail (960px+) */
 @media (min-width: 960px) {
   #app {
-    width: min(1060px, 100vw - 40px);
-    height: min(100dvh - 40px, 840px);
+    width: min(1080px, 100vw - 44px);
+    height: min(100dvh - 44px, 850px);
     flex-direction: row;
   }
 
   #app.no-nav {
-    max-width: 520px;
+    max-width: 500px;
   }
 
   #app main {
-    padding: 26px 32px;
+    padding: 28px 34px;
     scroll-padding-bottom: 28px;
   }
 
   nav.tabbar {
     position: static;
     order: -1;
-    width: 220px;
+    width: 232px;
     flex-shrink: 0;
     display: flex;
     flex-direction: column;
     align-items: stretch;
     justify-content: flex-start;
     backdrop-filter: none;
-    background: var(--surface);
+    -webkit-backdrop-filter: none;
+    background: var(--sidebar-bg);
     border-top: 0;
-    border-right: 1px solid var(--border);
-    padding: 20px 12px;
+    border-right: 0.5px solid var(--border);
+    padding: 22px 14px;
     gap: 4px;
   }
 
   nav.tabbar .rail-brand {
     display: block;
     padding: 4px 10px 18px;
-    border-bottom: 1px solid var(--border);
-    margin-bottom: 8px;
+    border-bottom: 0.5px solid var(--border);
+    margin-bottom: 10px;
   }
 
   nav.tabbar button {
@@ -1937,11 +2108,19 @@ nav.tabbar button svg {
     gap: 12px;
     padding: 0 12px;
     font-size: 0.9375rem;
+    font-weight: 400;
     min-height: 44px;
+    border-radius: var(--r-sm);
+  }
+
+  nav.tabbar button:hover:not(.active) {
+    background: var(--surface-hover);
+    opacity: 1;
   }
 
   nav.tabbar button.active {
     background: var(--blue-soft);
+    font-weight: 600;
   }
 
   #toast {
@@ -1949,10 +2128,10 @@ nav.tabbar button svg {
   }
 
   #app.admin .admin-aside {
-    width: 228px;
+    width: 232px;
     border-bottom: 0;
-    border-right: 1px solid var(--border);
-    padding: 22px 12px;
+    border-right: 0.5px solid var(--border);
+    padding: 22px 14px;
     flex-shrink: 0;
   }
 
@@ -1986,9 +2165,12 @@ nav.tabbar button svg {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * {
-    animation: none !important;
-    transition: none !important;
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0s !important;
     scroll-behavior: auto !important;
   }
 }
